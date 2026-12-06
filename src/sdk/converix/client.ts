@@ -18,12 +18,33 @@ export interface ConverixClient {
   getGalleyUnits(): Promise<GalleyUnit[]>;
 }
 
-/** Reads config from Vite env vars. See .env.example. */
+const MODE_STORAGE_KEY = 'converix:mode';
+
+/** Demo/dev override set by the in-app data toggle. Falls back to the env var when unset. */
+export function getModeOverride(): ConverixMode | null {
+  try {
+    const v = window.localStorage.getItem(MODE_STORAGE_KEY);
+    return v === 'api' || v === 'mock' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Switches data mode for this browser and reloads so a fresh client is created. */
+export function setModeOverride(mode: ConverixMode) {
+  try {
+    window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+  } catch {
+    // Storage unavailable: the env var still decides.
+  }
+  window.location.reload();
+}
+
+/** Reads config from Vite env vars (see .env.example), with the in-app toggle taking precedence in dev. */
 export function configFromEnv(): ConverixConfig {
   const env = import.meta.env;
-  // Dev convenience: ?converix=api or ?converix=mock overrides the env var for this page load.
-  const override = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('converix') : null;
-  const mode = override === 'api' || override === 'mock' ? override : env.VITE_CONVERIX_MODE;
+  const override = typeof window !== 'undefined' ? getModeOverride() : null;
+  const mode = override ?? env.VITE_CONVERIX_MODE;
   return {
     mode: mode === 'api' ? 'api' : 'mock',
     baseUrl: env.VITE_CONVERIX_API_URL || '/converix-api/v1',

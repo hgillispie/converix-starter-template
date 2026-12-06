@@ -349,6 +349,20 @@ body {
 .cx-modebar a {
   color: inherit;
 }
+.cx-modebar__toggle {
+  appearance: none;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  background: color-mix(in srgb, #f4f1ec 16%, transparent);
+  border: 1px solid color-mix(in srgb, #f4f1ec 35%, transparent);
+  border-radius: var(--cx-radius-pill);
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.cx-modebar__toggle:hover {
+  background: color-mix(in srgb, #f4f1ec 26%, transparent);
+}
 
 /* ---------- List ---------- */
 .cx-list {

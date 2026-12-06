@@ -8,7 +8,7 @@
  * the Converix dev API at VITE_CONVERIX_API_URL with VITE_CONVERIX_API_KEY.
  */
 export * from './types';
-export { createConverixClient, configFromEnv, ConverixError, type ConverixClient } from './client';
+export { createConverixClient, configFromEnv, getModeOverride, setModeOverride, ConverixError, type ConverixClient } from './client';
 export {
   ConverixProvider,
   useConverix,

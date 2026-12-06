@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Badge, Card, Page } from '@/design-system';
-import { useConverix } from '@/sdk/converix';
+import { setModeOverride, useConverix } from '@/sdk/converix';
 import { airlines, applyAirlineTheme, getAirline } from '@/airlines/themes';
 import { findOnramp, onramps } from '@/templates/registry';
 
+/** "#/cabin", "#/cabin&reload=123" and "#cabin?x=1" all resolve to "cabin" (preview tools append params to the hash). */
 function readRoute(): string {
-  return window.location.hash.replace(/^#\/?/, '');
+  return window.location.hash.replace(/^#\/?/, '').split(/[?&/]/)[0];
 }
 
 export default function App() {
@@ -29,6 +30,13 @@ export default function App() {
         <div className="cx-modebar__inner">
           <strong>Converix starter kit</strong>
           <span>Data: {client.mode === 'api' ? 'live dev API' : 'mock fixtures'}</span>
+          <button
+            type="button"
+            className="cx-modebar__toggle"
+            onClick={() => setModeOverride(client.mode === 'api' ? 'mock' : 'api')}
+          >
+            {client.mode === 'api' ? 'Switch to mock data' : 'Switch to live API'}
+          </button>
           <span className="cx-spacer" />
           <label>
             Airline{' '}

@@ -12,7 +12,7 @@ You are helping an airline or third-party developer build an app on Converix, an
 - Available hooks: `useFlightStatus`, `useCurrentActivity`, `useMenu`, `useCabinZones` (with `setLighting`), `useGalleyUnits`. Use `formatDuration(minutes)` for durations.
 - Every hook returns `{ data, error, loading }`. Handle `loading` and `error` states.
 - If a feature needs data the SDK does not expose, add a typed method to `src/sdk/converix/client.ts` (both the mock and api clients), a fixture in `fixtures.ts`, and a hook in `hooks.ts`. Do not invent endpoints silently: leave a `// TODO(converix-api):` comment naming the assumed endpoint.
-- Mode is controlled by `VITE_CONVERIX_MODE` (`mock` or `api`). Do not change data behaviour based on mode inside components.
+- Mode is controlled by `VITE_CONVERIX_MODE` (`mock` or `api`); the "Switch to live API" toggle in the top bar overrides it per browser for demos. Do not change data behaviour based on mode inside components.
 
 ## UI: always use the design system
 - Build screens from `@/design-system` components: `Page`, `Card`, `StatTile`, `Badge`, `Button`, `SegmentedControl`, `Slider`, `RouteProgress`.
