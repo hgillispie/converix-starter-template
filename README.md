@@ -22,14 +22,14 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-URL helpers (dev convenience): `?converix=api` or `?converix=mock` overrides the data mode, `?airline=meridian` switches theme, `#/portal` and `#/cabin` open the onramps.
+The top bar has a **Switch to live API / Switch to mock data** toggle (stored per browser, overrides `VITE_CONVERIX_MODE`) and an airline selector. `#/portal` and `#/cabin` open the onramps.
 
 ## Set up in Builder
 
 1. Push this repo to GitHub (GitLab Cloud and self-hosted GitLab work the same way).
 2. In Builder: **Projects → Connect Repo**, pick GitHub and this repo, then **Setup Visual Editing → Start Auto Setup**.
 3. Auto Setup reads `package.json`. If it asks, confirm: install `npm install`, dev command `npm run dev`, port `5173`.
-4. In the environment-variables form during setup, add `VITE_CONVERIX_MODE=mock` (flip to `api` during the demo), `VITE_CONVERIX_API_KEY=dev-demo-key`, `VITE_AIRLINE=aurora`. Then **Finish Setup**.
+4. In the environment-variables form during setup, add `VITE_CONVERIX_MODE=mock`, `VITE_CONVERIX_API_KEY=dev-demo-key`, `VITE_AIRLINE=aurora`. Then **Finish Setup**. These are required in Builder: `.env.development` may not be imported (it wasn't with zip upload), and without the key, live mode fails with "Missing or invalid x-converix-key header".
 5. Builder reads `AGENTS.md`, the per-onramp `AGENTS.md` files and `.builderrules` automatically.
 6. Run design system indexing so the agent maps the components in `src/design-system/`.
 
@@ -51,7 +51,7 @@ So a new scenario is a small change, not a new kit. Register this repo as one st
 
 1. **Extend the portal (airline persona):**
    > Add a dining card to the airside portal under "Happening now". Use the Converix menu data, group by course, hide items that aren't available, and tag vegetarian and gluten-free items.
-2. **Mock to live:** change `VITE_CONVERIX_MODE` to `api` (or add `?converix=api`). Time remaining, altitude and the "Next" countdown start moving. Point out that no component code changed.
+2. **Mock to live:** click **Switch to live API** in the top bar (or set `VITE_CONVERIX_MODE=api`). Time remaining, altitude and the "Next" countdown start moving. Point out that no component code changed.
 3. **New capability, same rules:**
    > On the cabin operations page, add an "All cabins: sleep" button that sets every zone to the sleep scene at 15% brightness.
 4. **Monitoring:** on `#/cabin` in api mode, wait for G2-B to cross 5°C and show the alert badge appear. Then:
