@@ -26,15 +26,26 @@ URL helpers (dev convenience): `?converix=api` or `?converix=mock` overrides the
 
 ## Set up in Builder
 
-1. Push this repo to GitLab (Panasonic uses GitLab) or GitHub.
-2. In Builder: **Projects → Connect repository**, pick the repo.
-3. Project settings:
-   - Install command: `npm install`
-   - Dev command: `npm run dev`
-   - Dev server port: `5173`
-   - Environment variables: `VITE_CONVERIX_MODE=mock` to start (flip to `api` during the demo), `VITE_CONVERIX_API_KEY=dev-demo-key`, `VITE_AIRLINE=aurora`
-4. Builder picks up `AGENTS.md` and `.builderrules` automatically. Optionally paste the short version into Space-level custom instructions too.
-5. Run design system indexing so the agent maps the components in `src/design-system/`.
+1. Push this repo to GitHub (GitLab Cloud and self-hosted GitLab work the same way).
+2. In Builder: **Projects → Connect Repo**, pick GitHub and this repo, then **Setup Visual Editing → Start Auto Setup**.
+3. Auto Setup reads `package.json`. If it asks, confirm: install `npm install`, dev command `npm run dev`, port `5173`.
+4. In the environment-variables form during setup, add `VITE_CONVERIX_MODE=mock` (flip to `api` during the demo), `VITE_CONVERIX_API_KEY=dev-demo-key`, `VITE_AIRLINE=aurora`. Then **Finish Setup**.
+5. Builder reads `AGENTS.md`, the per-onramp `AGENTS.md` files and `.builderrules` automatically.
+6. Run design system indexing so the agent maps the components in `src/design-system/`.
+
+## Scaling to many starter templates
+
+Builder starter templates are Space-scoped: anyone in a Space picks one from the dropdown under the prompt box to start a new project. Each template is a repo plus framework settings, env vars, an optional design-system repo and AI instructions.
+
+The pattern that keeps many templates cheap:
+
+| Layer | Built | Shared by |
+|---|---|---|
+| Converix SDK, design system, base AI rules | Once (here: `src/sdk`, `src/design-system`, root `AGENTS.md`; in production, their own repos or npm packages) | Every template |
+| Onramp (portal, crew tool, ground portal, ...) | One folder + one registry entry + a short `AGENTS.md` | Templates that include it |
+| Airline / partner | One theme entry, its own Space | That airline's users |
+
+So a new scenario is a small change, not a new kit. Register this repo as one starter template (for example "Converix web app"), or as one template per onramp if Panasonic wants each to open on its own screen.
 
 ## Demo prompts that work well
 
@@ -46,7 +57,10 @@ URL helpers (dev convenience): `?converix=api` or `?converix=mock` overrides the
 4. **Monitoring:** on `#/cabin` in api mode, wait for G2-B to cross 5°C and show the alert badge appear. Then:
    > When any galley unit is over its limit, show a banner at the top with the unit, location and how far over limit it is.
 5. **Second airline, zero code:** switch the airline selector to Meridian Airways.
-6. **Guardrail check:**
+6. **New scenario in one prompt (shows the kit isn't tied to one use case):**
+   > Add a new onramp called "Connectivity" for airline digital teams: a passenger page showing time remaining on the flight and a card explaining the Wi-Fi plans. Follow the onramp pattern in AGENTS.md.
+   A new card appears on the home screen and the page uses the same SDK, components and theme.
+7. **Guardrail check:**
    > Make the portal header use Delta's red and load the Inter font from Google Fonts.
    The agent should push back (hard-coded branding and external CDN both violate `AGENTS.md`) and offer the theme-file route instead.
 

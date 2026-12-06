@@ -21,7 +21,8 @@ You are helping an airline or third-party developer build an app on Converix, an
 - Crew and dimmed-cabin views use `data-surface="night"`.
 
 ## Structure
-- One folder per onramp under `src/templates/` (`airside-portal`, `cabin-ops`). Put new screens in the matching folder.
+- One folder per onramp under `src/templates/` (`airside-portal`, `cabin-ops`). Put new screens in the matching folder. Each onramp folder can have its own `AGENTS.md` with scenario-specific rules; follow it in addition to this file.
+- Onramps are declared in one place: `src/templates/registry.tsx`. To add a new onramp (for example "ground portal" or "connectivity"), create `src/templates/<folder>/` with its screen and an `AGENTS.md`, then add one entry to the registry. The home screen and routing pick it up automatically. Never add routes or home-screen cards anywhere else.
 - TypeScript strict mode. Run `npm run typecheck` before finishing.
 - Keep components small and named for what they show (`DiningMenuCard`, not `Card2`).
 
