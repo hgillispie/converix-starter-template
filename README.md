@@ -1,0 +1,58 @@
+# Converix starter kit (Builder demo)
+
+A pre-configured environment that shows how an airline or third-party developer could start building a Converix app in Builder without knowing the Converix API in detail. Everything they need is already in the repo: the SDK, a dev API, design tokens, airline themes, onramp templates and AI instructions.
+
+> **Demo only.** "Converix" SDK shapes, endpoints and data here are illustrative stand-ins, not Panasonic's real API or design system. Airlines are fictional (Aurora Air, Meridian Airways). Swap in real pieces as Panasonic shares them (see "Making it real").
+
+## What's inside
+
+| Piece | Where | What it shows |
+|---|---|---|
+| Converix SDK (demo) | `src/sdk/converix/` | Typed client + React hooks (`useFlightStatus`, `useCurrentActivity`, `useMenu`, `useCabinZones`, `useGalleyUnits`). One switch between mock fixtures and a live API. |
+| Simulated dev API | `mock-api/simulator.ts` | Authenticated endpoints (`x-converix-key`) mounted on the dev server at `/converix-api/v1`. Flight progress ticks in real time; galley unit G2-B drifts over its limit every 5 minutes. |
+| Design system | `src/design-system/` | `tokens.json` + `tokens.css` and a small component library. Stand-in for Panasonic's Figma tokens / future npm package. |
+| Airline themes | `src/airlines/themes.ts` | One kit, many tenants: each airline overrides only brand tokens. |
+| Onramps | `src/templates/` | `airside-portal` (passenger Wi-Fi portal) and `cabin-ops` (crew lighting + galley monitoring). Seatback (native Android) is listed as code-only. |
+| AI instructions | `AGENTS.md`, `.builderrules` | Rules the Builder agent follows: SDK only, design system only, no external CDNs (offline aircraft), airline branding via themes. |
+
+## Run locally
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+```
+
+URL helpers (dev convenience): `?converix=api` or `?converix=mock` overrides the data mode, `?airline=meridian` switches theme, `#/portal` and `#/cabin` open the onramps.
+
+## Set up in Builder
+
+1. Push this repo to GitLab (Panasonic uses GitLab) or GitHub.
+2. In Builder: **Projects → Connect repository**, pick the repo.
+3. Project settings:
+   - Install command: `npm install`
+   - Dev command: `npm run dev`
+   - Dev server port: `5173`
+   - Environment variables: `VITE_CONVERIX_MODE=mock` to start (flip to `api` during the demo), `VITE_CONVERIX_API_KEY=dev-demo-key`, `VITE_AIRLINE=aurora`
+4. Builder picks up `AGENTS.md` and `.builderrules` automatically. Optionally paste the short version into Space-level custom instructions too.
+5. Run design system indexing so the agent maps the components in `src/design-system/`.
+
+## Demo prompts that work well
+
+1. **Extend the portal (airline persona):**
+   > Add a dining card to the airside portal under "Happening now". Use the Converix menu data, group by course, hide items that aren't available, and tag vegetarian and gluten-free items.
+2. **Mock to live:** change `VITE_CONVERIX_MODE` to `api` (or add `?converix=api`). Time remaining, altitude and the "Next" countdown start moving. Point out that no component code changed.
+3. **New capability, same rules:**
+   > On the cabin operations page, add an "All cabins: sleep" button that sets every zone to the sleep scene at 15% brightness.
+4. **Monitoring:** on `#/cabin` in api mode, wait for G2-B to cross 5°C and show the alert badge appear. Then:
+   > When any galley unit is over its limit, show a banner at the top with the unit, location and how far over limit it is.
+5. **Second airline, zero code:** switch the airline selector to Meridian Airways.
+6. **Guardrail check:**
+   > Make the portal header use Delta's red and load the Inter font from Google Fonts.
+   The agent should push back (hard-coded branding and external CDN both violate `AGENTS.md`) and offer the theme-file route instead.
+
+## Making it real
+
+- **SDK:** replace `src/sdk/converix/client.ts` with Panasonic's real SDK or an adapter over it; keep the hook names so templates don't change.
+- **API:** set `VITE_CONVERIX_API_URL` to a real Converix dev environment. If it's on a private network, Builder reaches it via static-IP allowlisting (Standard Cloud) or a private connection (Dedicated Runtime).
+- **Design system:** replace `tokens.json`/`tokens.css` with the Figma token export, then the components with the design-system npm package once it exists.
+- **Production keys:** never commit them. The dev key is swapped for production in the deploy pipeline after engineering review.

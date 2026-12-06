@@ -1,0 +1,61 @@
+/* CSS custom properties generated from tokens.json. Always style with these, never raw hex values. */
+:root {
+  --cx-ink-900: #14171a;
+  --cx-ink-700: #3a4048;
+  --cx-ink-500: #6b7380;
+  --cx-ink-300: #a9b0ba;
+
+  --cx-canvas: #f4f1ec;
+  --cx-raised: #ffffff;
+  --cx-sunken: #eae6df;
+  --cx-line: #dcd6cc;
+  --cx-text: var(--cx-ink-900);
+  --cx-text-muted: var(--cx-ink-500);
+
+  --cx-ok: #2f8f5b;
+  --cx-watch: #b7791f;
+  --cx-alert: #c2412d;
+  --cx-info: #2f6fb7;
+
+  /* Brand: overridden per airline at runtime (src/airlines/themes.ts) */
+  --cx-brand: #0f5c63;
+  --cx-brand-ink: #ffffff;
+  --cx-accent: #e0a040;
+
+  --cx-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --cx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cx-text-xs: 12px;
+  --cx-text-sm: 14px;
+  --cx-text-md: 16px;
+  --cx-text-lg: 20px;
+  --cx-text-xl: 28px;
+  --cx-text-display: 44px;
+
+  --cx-space-1: 4px;
+  --cx-space-2: 8px;
+  --cx-space-3: 12px;
+  --cx-space-4: 16px;
+  --cx-space-5: 24px;
+  --cx-space-6: 32px;
+  --cx-space-7: 48px;
+
+  --cx-radius-sm: 6px;
+  --cx-radius-md: 12px;
+  --cx-radius-lg: 20px;
+  --cx-radius-pill: 999px;
+
+  --cx-shadow-raised: 0 1px 2px rgba(20, 23, 26, 0.06), 0 4px 16px rgba(20, 23, 26, 0.06);
+  --cx-motion-fast: 120ms;
+  --cx-motion-base: 220ms;
+}
+
+/* Night cabin surface: used by crew tools and dimmed-cabin passenger views. */
+[data-surface='night'] {
+  --cx-canvas: #0e1216;
+  --cx-raised: #171d23;
+  --cx-sunken: #0a0d10;
+  --cx-line: #2a323b;
+  --cx-text: #eceff2;
+  --cx-text-muted: #97a1ad;
+  --cx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+}

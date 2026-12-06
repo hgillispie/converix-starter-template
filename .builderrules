@@ -1,0 +1,5 @@
+Follow AGENTS.md at the repo root. In short:
+- Converix data only through hooks from @/sdk/converix. Handle loading and error states.
+- UI only from @/design-system components and --cx-* CSS variables. No raw hex, no external CDNs (apps run offline on the aircraft).
+- Airline branding comes from src/airlines/themes.ts, never hard-coded.
+- Run npm run typecheck before finishing.
