@@ -42,6 +42,13 @@ export const icons = {
       <path d="M12 7v5l3 2" />
     </Icon>
   ),
+  disruption: (
+    <Icon>
+      <path d="M12 3.5 21 19.5H3z" />
+      <path d="M12 10v4.5" />
+      <path d="M12 17.2v.1" />
+    </Icon>
+  ),
   module: (
     <Icon>
       <path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" />

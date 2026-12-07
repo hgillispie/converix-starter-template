@@ -102,6 +102,12 @@ export interface CabinFault {
   status: 'open' | 'deferred';
 }
 
+export interface PassengerNoticeResult {
+  /** "delivered": shown on board now, on the Wi-Fi portal and seat displays. "queued": sent when the aircraft next connects. */
+  delivery: 'delivered' | 'queued';
+  flightId: string;
+}
+
 export interface ConverixConfig {
   /** Base URL of a Converix ground API. Empty means the SDK serves bundled sample data. */
   baseUrl: string;

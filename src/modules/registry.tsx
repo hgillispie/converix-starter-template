@@ -8,6 +8,7 @@
 import type { ReactNode } from 'react';
 import { icons } from '@/portal/icons';
 import { FlightOperations } from './flight-ops/FlightOperations';
+import { DisruptionBoard } from './disruptions/DisruptionBoard';
 
 export interface PortalModule {
   /** URL segment: the module lives at /modules/<id>. */
@@ -28,5 +29,13 @@ export const modules: PortalModule[] = [
     description: "Today's flights with each aircraft's connectivity and open cabin faults, for the operations control center.",
     icon: icons.operations,
     render: () => <FlightOperations />,
+  },
+  {
+    id: 'disruptions',
+    title: 'Disruptions',
+    maintainer: 'Airline operations team',
+    description: 'Delayed, cancelled and diverted flights ranked by connections at risk, with messaging to passengers on board.',
+    icon: icons.disruption,
+    render: () => <DisruptionBoard />,
   },
 ];

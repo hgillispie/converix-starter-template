@@ -1,5 +1,5 @@
 import * as sample from './sample-data';
-import type { Aircraft, Airline, CabinFault, ContentItem, ConverixConfig, Deployment, Flight } from './types';
+import type { Aircraft, Airline, CabinFault, ContentItem, ConverixConfig, Deployment, Flight, PassengerNoticeResult } from './types';
 
 export class ConverixError extends Error {
   constructor(message: string, public status?: number) {
@@ -17,6 +17,8 @@ export interface ConverixClient {
   getDeployment(id: string): Promise<Deployment | undefined>;
   listFlights(airlineId: string): Promise<Flight[]>;
   listCabinFaults(airlineId: string): Promise<CabinFault[]>;
+  /** Sends a message to passengers on a flight's aircraft, shown on the Wi-Fi portal and seat displays. */
+  sendPassengerNotice(flightId: string, message: string): Promise<PassengerNoticeResult>;
 }
 
 export function configFromEnv(): ConverixConfig {
@@ -40,12 +42,26 @@ function sampleClient(): ConverixClient {
     getDeployment: (id) => respond(sample.deployments.find((d) => d.id === id)),
     listFlights: (airlineId) => respond(sample.flights.filter((f) => f.airlineId === airlineId)),
     listCabinFaults: (airlineId) => respond(sample.cabinFaults.filter((f) => f.airlineId === airlineId)),
+    sendPassengerNotice: (flightId) => {
+      const flight = sample.flights.find((f) => f.id === flightId);
+      if (!flight) return Promise.reject(new ConverixError('Flight not found', 404));
+      return respond({ flightId, delivery: flight.connectivity === 'offline' ? 'queued' : 'delivered' });
+    },
   };
 }
 
 function httpClient({ baseUrl, apiKey }: ConverixConfig): ConverixClient {
   async function get<T>(path: string): Promise<T> {
     const res = await fetch(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${apiKey}` } });
+    if (!res.ok) throw new ConverixError(`Converix request failed (${res.status})`, res.status);
+    return res.json() as Promise<T>;
+  }
+  async function post<T>(path: string, body: unknown): Promise<T> {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
     if (!res.ok) throw new ConverixError(`Converix request failed (${res.status})`, res.status);
     return res.json() as Promise<T>;
   }
@@ -58,5 +74,7 @@ function httpClient({ baseUrl, apiKey }: ConverixConfig): ConverixClient {
     getDeployment: (id) => get(`/deployments/${encodeURIComponent(id)}`),
     listFlights: (id) => get(`/flights${q(id)}`),
     listCabinFaults: (id) => get(`/cabin-faults${q(id)}`),
+    // TODO(converix-api): POST /flights/:id/passenger-notices { message }
+    sendPassengerNotice: (flightId, message) => post(`/flights/${encodeURIComponent(flightId)}/passenger-notices`, { message }),
   };
 }

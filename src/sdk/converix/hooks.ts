@@ -84,3 +84,9 @@ export const useDeployment = (deploymentId: string) => useQuery<Deployment | und
 export const useFlights = () => useQuery<Flight[]>((c, id) => c.listFlights(id));
 /** Open and deferred cabin faults reported by aircraft systems. */
 export const useCabinFaults = () => useQuery<CabinFault[]>((c, id) => c.listCabinFaults(id));
+
+/** Send a message to passengers on board a flight (Wi-Fi portal and seat displays). */
+export function usePassengerNotice() {
+  const { client } = useConverix();
+  return useCallback((flightId: string, message: string) => client.sendPassengerNotice(flightId, message), [client]);
+}
