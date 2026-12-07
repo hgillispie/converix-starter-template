@@ -9,6 +9,7 @@
 import type { ReactNode } from 'react';
 import { icons } from '@/app/icons';
 import { FlightOperations } from './operations/FlightOperations';
+import { DisruptionBoard } from './operations/DisruptionBoard';
 import { CabinHealth } from './cabin-systems/CabinHealth';
 import { FaultLog } from './crew-maintenance/FaultLog';
 
@@ -40,9 +41,12 @@ export const useCases: UseCase[] = [
     audience: 'Operations control centers and their contractors',
     description: "Today's flights with each aircraft's onboard link and cabin faults.",
     runsOn: 'Ground web app',
-    hooks: ['useFlights', 'useCabinFaults', 'useFleet'],
+    hooks: ['useFlights', 'useCabinFaults', 'useFleet', 'usePassengerNotice'],
     icon: icons.operations,
-    screens: [{ id: 'flights', title: 'Flight operations', render: () => <FlightOperations /> }],
+    screens: [
+      { id: 'flights', title: 'Flight operations', render: () => <FlightOperations /> },
+      { id: 'disruptions', title: 'Disruptions', render: () => <DisruptionBoard /> },
+    ],
   },
   {
     id: 'cabin-systems',

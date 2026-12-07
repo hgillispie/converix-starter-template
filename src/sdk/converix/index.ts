@@ -9,4 +9,4 @@
 export * from './types';
 export * from './format';
 export { createConverixClient, configFromEnv, ConverixError, type ConverixClient } from './client';
-export { ConverixProvider, useConverix, useFleet, useFlights, useCabinFaults, useCabinReports, type Query } from './hooks';
+export { ConverixProvider, useConverix, useFleet, useFlights, useCabinFaults, useCabinReports, usePassengerNotice, type Query } from './hooks';

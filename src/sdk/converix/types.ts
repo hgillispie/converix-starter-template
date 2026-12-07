@@ -88,6 +88,15 @@ export interface CabinSystemsReport {
   galley: GalleyUnitReading[];
 }
 
+export interface PassengerNotice {
+  id: string;
+  flightId: string;
+  message: string;
+  sentAt: string;
+  /** "delivered": shown on board now, on the Wi-Fi portal and seat displays. "queued": sent when the aircraft next connects. */
+  delivery: 'delivered' | 'queued';
+}
+
 export interface ConverixConfig {
   /** Base URL of the Converix API. Empty means the SDK serves bundled sample data. */
   baseUrl: string;

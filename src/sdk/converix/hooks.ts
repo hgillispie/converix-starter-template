@@ -81,3 +81,9 @@ export const useFlights = () => useQuery<Flight[]>((c) => c.listFlights(), [], L
 export const useCabinFaults = () => useQuery<CabinFault[]>((c) => c.listCabinFaults(), [], LIVE_REFRESH_MS);
 /** The latest cabin systems health report from each aircraft that is reporting. */
 export const useCabinReports = () => useQuery<CabinSystemsReport[]>((c) => c.listCabinReports(), [], LIVE_REFRESH_MS);
+
+/** Send a message to passengers on board a flight (Wi-Fi portal and seat displays). */
+export function usePassengerNotice() {
+  const { client } = useConverix();
+  return useCallback((flightId: string, message: string) => client.sendPassengerNotice(flightId, message), [client]);
+}
