@@ -1,19 +1,40 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createConverixClient, type ConverixClient } from './client';
-import type { CabinZone, CurrentActivity, FlightStatus, GalleyUnit, LightingScene, MenuItem } from './types';
+import type { Aircraft, Airline, CabinFault, ContentItem, Deployment, Flight } from './types';
 
-const ConverixContext = createContext<ConverixClient | null>(null);
-
-/** Wrap the app once. Every hook below reads the client from here. */
-export function ConverixProvider({ client, children }: { client?: ConverixClient; children: ReactNode }) {
-  const ref = useRef(client ?? createConverixClient());
-  return createElement(ConverixContext.Provider, { value: ref.current }, children);
+interface ConverixContextValue {
+  client: ConverixClient;
+  airlines: Airline[];
+  airline: Airline | undefined;
+  setAirlineId: (id: string) => void;
 }
 
-export function useConverix(): ConverixClient {
-  const client = useContext(ConverixContext);
-  if (!client) throw new Error('useConverix must be used inside <ConverixProvider>');
-  return client;
+const ConverixContext = createContext<ConverixContextValue | null>(null);
+
+/** Wrap the app once. Provides the client and the airline (tenant) being viewed. */
+export function ConverixProvider({ children, client }: { children: ReactNode; client?: ConverixClient }) {
+  const clientRef = useRef(client ?? createConverixClient());
+  const [airlines, setAirlines] = useState<Airline[]>([]);
+  const [airlineId, setAirlineId] = useState<string>();
+
+  useEffect(() => {
+    clientRef.current.listAirlines().then((list) => {
+      setAirlines(list);
+      setAirlineId((current) => current ?? list[0]?.id);
+    });
+  }, []);
+
+  const value = useMemo<ConverixContextValue>(
+    () => ({ client: clientRef.current, airlines, airline: airlines.find((a) => a.id === airlineId), setAirlineId }),
+    [airlines, airlineId],
+  );
+  return createElement(ConverixContext.Provider, { value }, children);
+}
+
+export function useConverix(): ConverixContextValue {
+  const ctx = useContext(ConverixContext);
+  if (!ctx) throw new Error('useConverix must be used inside <ConverixProvider>');
+  return ctx;
 }
 
 export interface Query<T> {
@@ -23,57 +44,43 @@ export interface Query<T> {
   refresh: () => void;
 }
 
-/** Polls in "api" mode (live data), fetches once in "mock" mode. */
-function usePolling<T>(fetcher: (c: ConverixClient) => Promise<T>, intervalMs = 3000): Query<T> {
-  const client = useConverix();
+function useQuery<T>(fetcher: (client: ConverixClient, airlineId: string) => Promise<T>, deps: unknown[] = []): Query<T> {
+  const { client, airline } = useConverix();
   const [data, setData] = useState<T>();
   const [error, setError] = useState<Error>();
   const [loading, setLoading] = useState(true);
-  const fetchRef = useRef(fetcher);
-  fetchRef.current = fetcher;
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+  const airlineId = airline?.id;
 
   const load = useCallback(() => {
-    fetchRef
-      .current(client)
+    if (!airlineId) return;
+    setLoading(true);
+    fetcherRef
+      .current(client, airlineId)
       .then((d) => {
         setData(d);
         setError(undefined);
       })
       .catch((e: Error) => setError(e))
       .finally(() => setLoading(false));
-  }, [client]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, airlineId, ...deps]);
 
-  useEffect(() => {
-    load();
-    if (client.mode !== 'api') return;
-    const id = setInterval(load, intervalMs);
-    return () => clearInterval(id);
-  }, [client, load, intervalMs]);
-
+  useEffect(load, [load]);
   return { data, error, loading, refresh: load };
 }
 
-export const useFlightStatus = () => usePolling<FlightStatus>((c) => c.getFlightStatus());
-export const useCurrentActivity = () => usePolling<CurrentActivity>((c) => c.getCurrentActivity(), 5000);
-export const useMenu = () => usePolling<MenuItem[]>((c) => c.getMenu(), 15000);
-export const useGalleyUnits = () => usePolling<GalleyUnit[]>((c) => c.getGalleyUnits(), 2000);
-
-export function useCabinZones() {
-  const client = useConverix();
-  const query = usePolling<CabinZone[]>((c) => c.getCabinZones(), 4000);
-  const setLighting = useCallback(
-    async (zoneId: string, change: { scene?: LightingScene; brightness?: number }) => {
-      await client.setZoneLighting(zoneId, change);
-      query.refresh();
-    },
-    [client, query],
-  );
-  return { ...query, setLighting };
-}
-
-/** "4h 06m" style formatting for minutes. */
-export function formatDuration(minutes: number) {
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
-}
+/** The current airline's aircraft. */
+export const useFleet = () => useQuery<Aircraft[]>((c, id) => c.listFleet(id));
+/** The current airline's content library. */
+export const useContent = () => useQuery<ContentItem[]>((c, id) => c.listContent(id));
+/** The current airline's deployments, newest schedule first. */
+export const useDeployments = () =>
+  useQuery<Deployment[]>((c, id) => c.listDeployments(id).then((d) => d.sort((a, b) => b.scheduledFor.localeCompare(a.scheduledFor))));
+/** One deployment with its per-aircraft targets. */
+export const useDeployment = (deploymentId: string) => useQuery<Deployment | undefined>((c) => c.getDeployment(deploymentId), [deploymentId]);
+/** Today's flights for the current airline, by scheduled departure. */
+export const useFlights = () => useQuery<Flight[]>((c, id) => c.listFlights(id));
+/** Open and deferred cabin faults reported by aircraft systems. */
+export const useCabinFaults = () => useQuery<CabinFault[]>((c, id) => c.listCabinFaults(id));

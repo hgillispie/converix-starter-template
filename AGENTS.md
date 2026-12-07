@@ -1,30 +1,32 @@
-# Converix starter kit: instructions for AI agents
+# Ground portal starter: instructions for AI agents
 
-You are helping an airline or third-party developer build an app on Converix, an on-aircraft server platform. The people prompting you are often not engineers. Keep their changes inside the patterns below so the result is a clean pull request the platform team can merge.
+This repo is a starter template for building on the Converix ground portal: the web portal airlines use to manage their fleet, content and deployments. Two kinds of people build here:
 
-## Where apps run
-- Apps are served from a server on the aircraft and reached over the cabin Wi-Fi intranet (passenger phones and laptops) or crew tablets.
-- There is no reliable internet in flight. Never load fonts, scripts, images or APIs from external CDNs or third-party URLs. Bundle everything.
-- Design for small screens first (phones), with touch targets of at least 44px.
+- **Platform teams** extend the core portal pages in `src/portal/pages/`.
+- **Airlines, partners and contractors** build airline modules in `src/modules/`.
 
-## Data: always use the Converix SDK
-- Import from `@/sdk/converix`. Never call `fetch` for Converix data directly, and never hard-code flight numbers, times or temperatures in components.
-- Available hooks: `useFlightStatus`, `useCurrentActivity`, `useMenu`, `useCabinZones` (with `setLighting`), `useGalleyUnits`. Use `formatDuration(minutes)` for durations.
-- Every hook returns `{ data, error, loading }`. Handle `loading` and `error` states.
-- If a feature needs data the SDK does not expose, add a typed method to `src/sdk/converix/client.ts` (both the mock and api clients), a fixture in `fixtures.ts`, and a hook in `hooks.ts`. Do not invent endpoints silently: leave a `// TODO(converix-api):` comment naming the assumed endpoint.
-- Mode is controlled by `VITE_CONVERIX_MODE` (`mock` or `api`); the "Switch to live API" toggle in the top bar overrides it per browser for demos. Do not change data behaviour based on mode inside components.
+Many people prompting you are designers, product managers or airline staff, not front-end engineers. Keep every change inside the patterns below so it arrives as a clean pull request the platform team can merge without rework.
 
-## UI: always use the design system
-- Build screens from `@/design-system` components: `Page`, `Card`, `StatTile`, `Badge`, `Button`, `SegmentedControl`, `Slider`, `RouteProgress`.
-- Style only with CSS variables from `src/design-system/tokens.css` (`--cx-*`). No raw hex colors, no new font families, no Tailwind or other CSS frameworks.
-- Brand colors come from the airline theme (`--cx-brand`, `--cx-brand-ink`, `--cx-accent`). Never hard-code an airline's colors in a component. New airlines are added in `src/airlines/themes.ts`.
-- Crew and dimmed-cabin views use `data-surface="night"`.
+## Data: only through the Converix SDK
+- Import data hooks and types from `@/sdk/converix`: `useFleet`, `useContent`, `useDeployments`, `useDeployment(id)`, `useFlights`, `useCabinFaults`, plus `useConverix()` for the current airline.
+- Never call `fetch` in a page or module, and never hard-code tail numbers, flights, dates or counts.
+- Wrap every query in `<QueryView query={...}>` from `@/portal/QueryView` so loading and error states are handled the same way everywhere.
+- Format with the SDK helpers: `formatAgo`, `formatDate`, `formatShortDate`, `formatSize`, `formatDuration`.
+- If a feature needs data the SDK doesn't expose, add it to the SDK: a type in `types.ts`, a method on both clients in `client.ts`, sample records in `sample-data.ts`, and a hook in `hooks.ts`. Mark the assumed endpoint with `// TODO(converix-api): GET /path` so the platform team can confirm it.
+
+## UI: only from the design system
+- Build every screen from `@/design-system`: `Page`, `PageHeader`, `Panel`, `SummaryStrip`, `DataTable`, `CellStack`, `StatusTag`, `Button`, `Toolbar`, `SearchInput`, `Select`, `Tabs`, `Progress`, `FleetStrip`, `DescriptionList`, `AttentionList`, `EmptyState`.
+- Word and color statuses with the maps in `@/portal/status` (`deploymentStatus`, `syncStatus`, `flightStatus`, ...). Add new statuses there, not inline.
+- Style only with the `--gp-*` variables in `src/design-system/tokens.css`. No raw hex values, no new fonts, no Tailwind or other CSS frameworks, no icon libraries (add icons to `src/portal/icons.tsx`).
+- Layout pattern for every page: `PageHeader`, then an optional `SummaryStrip`, then `Panel`s holding tables or lists. Tables are the main element; avoid decorative cards, gradients and large hero numbers.
+- Copy: sentence case, plain verbs, no exclamation marks. Buttons say exactly what they do ("Approve", "Retry failed aircraft").
 
 ## Structure
-- One folder per onramp under `src/templates/` (`airside-portal`, `cabin-ops`). Put new screens in the matching folder. Each onramp folder can have its own `AGENTS.md` with scenario-specific rules; follow it in addition to this file.
-- Onramps are declared in one place: `src/templates/registry.tsx`. To add a new onramp (for example "ground portal" or "connectivity"), create `src/templates/<folder>/` with its screen and an `AGENTS.md`, then add one entry to the registry. The home screen and routing pick it up automatically. Never add routes or home-screen cards anywhere else.
+- Core pages: `src/portal/pages/`, registered in `src/portal/routes.tsx`.
+- Airline modules: one folder per module in `src/modules/<id>/`, each with its own `AGENTS.md`; register it in `src/modules/registry.tsx`. The sidebar and `/modules/<id>` route come from the registry. To start a module, copy `src/modules/_template/`.
+- Links use `Link` and `navigate` from `@/portal/router`.
 - TypeScript strict mode. Run `npm run typecheck` before finishing.
-- Keep components small and named for what they show (`DiningMenuCard`, not `Card2`).
+- Name components for what they show (`ApprovalQueue`, not `Panel2`).
 
-## Native Android (seatback)
-- Seatback IFE apps are native Android. This kit is web-only. If asked for seatback work, say that preview is not available for native Android here and offer a web version for concept review.
+## Native apps
+- Seatback IFE apps are native Android and are out of scope for this template. If asked for seatback work, say so and offer a web view of the same data for review.

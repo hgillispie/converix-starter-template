@@ -1,61 +1,79 @@
-/* CSS custom properties generated from tokens.json. Always style with these, never raw hex values. */
+/*
+ * Ground portal design tokens.
+ * Stand-in for the token export from the ground-portal Figma library.
+ * Style only with these variables: no raw hex values in components.
+ */
 :root {
-  --cx-ink-900: #14171a;
-  --cx-ink-700: #3a4048;
-  --cx-ink-500: #6b7380;
-  --cx-ink-300: #a9b0ba;
+  /* Surfaces */
+  --gp-canvas: #f4f6f8;
+  --gp-surface: #ffffff;
+  --gp-surface-sunken: #eef1f4;
+  --gp-surface-selected: #e8eef7;
+  --gp-line: #dce1e7;
+  --gp-line-strong: #c3cad3;
 
-  --cx-canvas: #f4f1ec;
-  --cx-raised: #ffffff;
-  --cx-sunken: #eae6df;
-  --cx-line: #dcd6cc;
-  --cx-text: var(--cx-ink-900);
-  --cx-text-muted: var(--cx-ink-500);
+  /* Text */
+  --gp-ink: #18212e;
+  --gp-ink-muted: #5a6575;
+  --gp-ink-subtle: #8a94a3;
+  --gp-ink-inverse: #ffffff;
 
-  --cx-ok: #2f8f5b;
-  --cx-watch: #b7791f;
-  --cx-alert: #c2412d;
-  --cx-info: #2f6fb7;
+  /* Action */
+  --gp-primary: #1f4e8c;
+  --gp-primary-hover: #183e70;
+  --gp-primary-soft: #e3ebf6;
+  --gp-focus: #4a7cc4;
 
-  /* Brand: overridden per airline at runtime (src/airlines/themes.ts) */
-  --cx-brand: #0f5c63;
-  --cx-brand-ink: #ffffff;
-  --cx-accent: #e0a040;
+  /* Status: text tone / background tint */
+  --gp-ok: #1e7a4c;
+  --gp-ok-soft: #e2f2e9;
+  --gp-warn: #9a5b00;
+  --gp-warn-soft: #fbf0dc;
+  --gp-critical: #b42318;
+  --gp-critical-soft: #fbe5e3;
+  --gp-info: #1f4e8c;
+  --gp-info-soft: #e3ebf6;
+  --gp-neutral: #4a5565;
+  --gp-neutral-soft: #eceff3;
 
-  --cx-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --cx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --cx-text-xs: 12px;
-  --cx-text-sm: 14px;
-  --cx-text-md: 16px;
-  --cx-text-lg: 20px;
-  --cx-text-xl: 28px;
-  --cx-text-display: 44px;
+  /* Fleet strip cell fills */
+  --gp-cell-ok: #2f8f5f;
+  --gp-cell-progress: #5b86c4;
+  --gp-cell-pending: #c9d0d9;
+  --gp-cell-warn: #d28a1d;
+  --gp-cell-critical: #c8463b;
 
-  --cx-space-1: 4px;
-  --cx-space-2: 8px;
-  --cx-space-3: 12px;
-  --cx-space-4: 16px;
-  --cx-space-5: 24px;
-  --cx-space-6: 32px;
-  --cx-space-7: 48px;
+  /* Type */
+  --gp-font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gp-text-xs: 12px;
+  --gp-text-sm: 13px;
+  --gp-text-md: 14px;
+  --gp-text-lg: 16px;
+  --gp-text-xl: 20px;
+  --gp-text-2xl: 26px;
+  --gp-weight-regular: 400;
+  --gp-weight-medium: 500;
+  --gp-weight-semibold: 600;
 
-  --cx-radius-sm: 6px;
-  --cx-radius-md: 12px;
-  --cx-radius-lg: 20px;
-  --cx-radius-pill: 999px;
+  /* Space (4px grid) */
+  --gp-space-1: 4px;
+  --gp-space-2: 8px;
+  --gp-space-3: 12px;
+  --gp-space-4: 16px;
+  --gp-space-5: 20px;
+  --gp-space-6: 24px;
+  --gp-space-8: 32px;
+  --gp-space-10: 40px;
 
-  --cx-shadow-raised: 0 1px 2px rgba(20, 23, 26, 0.06), 0 4px 16px rgba(20, 23, 26, 0.06);
-  --cx-motion-fast: 120ms;
-  --cx-motion-base: 220ms;
-}
+  /* Shape */
+  --gp-radius-sm: 4px;
+  --gp-radius-md: 6px;
+  --gp-radius-lg: 8px;
 
-/* Night cabin surface: used by crew tools and dimmed-cabin passenger views. */
-[data-surface='night'] {
-  --cx-canvas: #0e1216;
-  --cx-raised: #171d23;
-  --cx-sunken: #0a0d10;
-  --cx-line: #2a323b;
-  --cx-text: #eceff2;
-  --cx-text-muted: #97a1ad;
-  --cx-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  /* Layout */
+  --gp-sidebar-width: 240px;
+  --gp-content-max: 1240px;
+
+  --gp-shadow-popover: 0 8px 24px rgba(24, 33, 46, 0.14);
+  --gp-motion: 140ms ease-out;
 }

@@ -1,5 +1,5 @@
-import { activityFixture, flightFixture, galleyFixture, menuFixture, zonesFixture } from './fixtures';
-import type { CabinZone, ConverixConfig, ConverixMode, CurrentActivity, FlightStatus, GalleyUnit, LightingScene, MenuItem } from './types';
+import * as sample from './sample-data';
+import type { Aircraft, Airline, CabinFault, ContentItem, ConverixConfig, Deployment, Flight } from './types';
 
 export class ConverixError extends Error {
   constructor(message: string, public status?: number) {
@@ -8,94 +8,55 @@ export class ConverixError extends Error {
   }
 }
 
+/** Every Converix ground call an app can make. Screens never call fetch directly. */
 export interface ConverixClient {
-  mode: ConverixMode;
-  getFlightStatus(): Promise<FlightStatus>;
-  getCurrentActivity(): Promise<CurrentActivity>;
-  getMenu(): Promise<MenuItem[]>;
-  getCabinZones(): Promise<CabinZone[]>;
-  setZoneLighting(zoneId: string, change: { scene?: LightingScene; brightness?: number }): Promise<CabinZone>;
-  getGalleyUnits(): Promise<GalleyUnit[]>;
+  listAirlines(): Promise<Airline[]>;
+  listFleet(airlineId: string): Promise<Aircraft[]>;
+  listContent(airlineId: string): Promise<ContentItem[]>;
+  listDeployments(airlineId: string): Promise<Deployment[]>;
+  getDeployment(id: string): Promise<Deployment | undefined>;
+  listFlights(airlineId: string): Promise<Flight[]>;
+  listCabinFaults(airlineId: string): Promise<CabinFault[]>;
 }
 
-const MODE_STORAGE_KEY = 'converix:mode';
-
-/** Demo/dev override set by the in-app data toggle. Falls back to the env var when unset. */
-export function getModeOverride(): ConverixMode | null {
-  try {
-    const v = window.localStorage.getItem(MODE_STORAGE_KEY);
-    return v === 'api' || v === 'mock' ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Switches data mode for this browser and reloads so a fresh client is created. */
-export function setModeOverride(mode: ConverixMode) {
-  try {
-    window.localStorage.setItem(MODE_STORAGE_KEY, mode);
-  } catch {
-    // Storage unavailable: the env var still decides.
-  }
-  window.location.reload();
-}
-
-/** Reads config from Vite env vars (see .env.example), with the in-app toggle taking precedence in dev. */
 export function configFromEnv(): ConverixConfig {
-  const env = import.meta.env;
-  const override = typeof window !== 'undefined' ? getModeOverride() : null;
-  const mode = override ?? env.VITE_CONVERIX_MODE;
   return {
-    mode: mode === 'api' ? 'api' : 'mock',
-    baseUrl: env.VITE_CONVERIX_API_URL || '/converix-api/v1',
-    apiKey: env.VITE_CONVERIX_API_KEY || '',
+    baseUrl: import.meta.env.VITE_CONVERIX_API_URL ?? '',
+    apiKey: import.meta.env.VITE_CONVERIX_API_KEY ?? '',
   };
 }
 
 export function createConverixClient(config: ConverixConfig = configFromEnv()): ConverixClient {
-  return config.mode === 'api' ? apiClient(config) : mockClient();
+  return config.baseUrl ? httpClient(config) : sampleClient();
 }
 
-function mockClient(): ConverixClient {
-  // Local copy so lighting changes persist within a session.
-  const zones = zonesFixture.map((z) => ({ ...z }));
-  const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
+function sampleClient(): ConverixClient {
+  const respond = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), 80));
   return {
-    mode: 'mock',
-    getFlightStatus: () => delay(flightFixture),
-    getCurrentActivity: () => delay(activityFixture),
-    getMenu: () => delay(menuFixture),
-    getCabinZones: () => delay(zones),
-    setZoneLighting: (zoneId, change) => {
-      const zone = zones.find((z) => z.id === zoneId);
-      if (!zone) return Promise.reject(new ConverixError('Unknown zone', 404));
-      Object.assign(zone, change);
-      return delay({ ...zone });
-    },
-    getGalleyUnits: () => delay(galleyFixture),
+    listAirlines: () => respond(sample.airlines),
+    listFleet: (airlineId) => respond(sample.fleet.filter((a) => a.airlineId === airlineId)),
+    listContent: (airlineId) => respond(sample.content.filter((c) => c.airlineId === airlineId)),
+    listDeployments: (airlineId) => respond(sample.deployments.filter((d) => d.airlineId === airlineId)),
+    getDeployment: (id) => respond(sample.deployments.find((d) => d.id === id)),
+    listFlights: (airlineId) => respond(sample.flights.filter((f) => f.airlineId === airlineId)),
+    listCabinFaults: (airlineId) => respond(sample.cabinFaults.filter((f) => f.airlineId === airlineId)),
   };
 }
 
-function apiClient({ baseUrl, apiKey }: ConverixConfig): ConverixClient {
-  async function request<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`${baseUrl}${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', 'x-converix-key': apiKey, ...(init?.headers ?? {}) },
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new ConverixError(body.message ?? `Converix request failed (${res.status})`, res.status);
-    }
+function httpClient({ baseUrl, apiKey }: ConverixConfig): ConverixClient {
+  async function get<T>(path: string): Promise<T> {
+    const res = await fetch(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${apiKey}` } });
+    if (!res.ok) throw new ConverixError(`Converix request failed (${res.status})`, res.status);
     return res.json() as Promise<T>;
   }
+  const q = (airlineId: string) => `?airline=${encodeURIComponent(airlineId)}`;
   return {
-    mode: 'api',
-    getFlightStatus: () => request<FlightStatus>('/flight'),
-    getCurrentActivity: () => request<CurrentActivity>('/activity'),
-    getMenu: () => request<{ items: MenuItem[] }>('/catalog/menu').then((r) => r.items),
-    getCabinZones: () => request<{ zones: CabinZone[] }>('/cabin/zones').then((r) => r.zones),
-    setZoneLighting: (zoneId, change) =>
-      request<CabinZone>(`/cabin/zones/${encodeURIComponent(zoneId)}/lighting`, { method: 'POST', body: JSON.stringify(change) }),
-    getGalleyUnits: () => request<{ units: GalleyUnit[] }>('/galley/units').then((r) => r.units),
+    listAirlines: () => get('/airlines'),
+    listFleet: (id) => get(`/fleet${q(id)}`),
+    listContent: (id) => get(`/content${q(id)}`),
+    listDeployments: (id) => get(`/deployments${q(id)}`),
+    getDeployment: (id) => get(`/deployments/${encodeURIComponent(id)}`),
+    listFlights: (id) => get(`/flights${q(id)}`),
+    listCabinFaults: (id) => get(`/cabin-faults${q(id)}`),
   };
 }

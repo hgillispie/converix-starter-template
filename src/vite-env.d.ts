@@ -1,10 +1,9 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_CONVERIX_MODE?: string;
+  /** Base URL of a Converix ground API. When unset, the SDK serves its bundled sample data. */
   readonly VITE_CONVERIX_API_URL?: string;
   readonly VITE_CONVERIX_API_KEY?: string;
-  readonly VITE_AIRLINE?: string;
 }
 
 interface ImportMeta {

@@ -1,5 +1,6 @@
-Follow AGENTS.md at the repo root. In short:
-- Converix data only through hooks from @/sdk/converix. Handle loading and error states.
-- UI only from @/design-system components and --cx-* CSS variables. No raw hex, no external CDNs (apps run offline on the aircraft).
-- Airline branding comes from src/airlines/themes.ts, never hard-coded.
+Follow AGENTS.md at the repo root, and the AGENTS.md in any module folder you change. In short:
+- Data only through hooks from @/sdk/converix, wrapped in <QueryView>. Never fetch directly or hard-code data.
+- UI only from @/design-system components and --gp-* tokens. Status wording and colors from @/portal/status.
+- Pages: PageHeader, optional SummaryStrip, then Panels with tables. No decorative cards or gradients.
+- New airline modules: copy src/modules/_template and add one entry to src/modules/registry.tsx.
 - Run npm run typecheck before finishing.
