@@ -17,8 +17,8 @@ export function Shell({ pathname, children }: { pathname: string; children: Reac
         <div className="gp-sidebar__product">
           <span className="gp-sidebar__mark">{icons.mark}</span>
           <span className="gp-sidebar__name">
-            Converix
-            <span className="gp-sidebar__env">Partner workspace</span>
+            <span className="gp-sidebar__org">Panasonic Avionics</span>
+            Converix partner workspace
           </span>
         </div>
 
