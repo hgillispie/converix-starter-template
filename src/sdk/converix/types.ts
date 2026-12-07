@@ -107,3 +107,28 @@ export interface ConverixConfig {
   baseUrl: string;
   apiKey: string;
 }
+
+export type LoadItemStatus = 'loaded' | 'transferring' | 'queued' | 'checksum_mismatch' | 'missing_source';
+
+export interface LoadPlanItem {
+  id: string;
+  fileName: string;
+  title: string;
+  type: ContentType;
+  languages: string[];
+  sizeMb: number | null;
+  status: LoadItemStatus;
+  /** 0 to 100, for an item that is transferring. */
+  progress?: number;
+}
+
+/** What a content load sends to one aircraft, and how far along it is. */
+export interface AircraftLoadPlan {
+  tail: string;
+  planName: string;
+  storageFreeGb: number;
+  storageTotalGb: number;
+  loadWindow: string;
+  link: 'Gatelink (Wi-Fi)' | 'Cellular' | 'Portable loader';
+  items: LoadPlanItem[];
+}

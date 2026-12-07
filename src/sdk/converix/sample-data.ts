@@ -6,6 +6,7 @@
 import type {
   Aircraft,
   AircraftDeploymentState,
+  AircraftLoadPlan,
   AircraftType,
   Airline,
   CabinFault,
@@ -17,6 +18,7 @@ import type {
   FaultSeverity,
   Flight,
   FlightStatus,
+  LoadPlanItem,
   SyncStatus,
   SystemGeneration,
 } from './types';
@@ -431,3 +433,57 @@ function buildFaults(): CabinFault[] {
 }
 
 export const cabinFaults: CabinFault[] = buildFaults();
+
+/* ---------- Load plans ---------- */
+
+const extensionFor: Record<ContentType, string> = {
+  Movie: 'mp4',
+  'TV series': 'pkg',
+  Audio: 'aud',
+  'Destination guide': 'htm',
+  'Portal page': 'htm',
+};
+
+const languageSets = [['EN', 'ES', 'PT'], ['EN', 'FR'], ['EN', 'ES'], ['EN'], ['EN', 'PT'], ['EN', 'ES', 'FR', 'PT']];
+
+/** Builds one aircraft's load plan for the in-progress content cycle, consistent with its deployment target state. */
+export function loadPlanFor(tail: string): AircraftLoadPlan | undefined {
+  const aircraft = fleet.find((a) => a.tail === tail);
+  if (!aircraft) return undefined;
+  const cycle = deployments.find((d) => d.airlineId === aircraft.airlineId && d.status === 'in_progress');
+  const state = cycle?.targets.find((t) => t.tail === tail)?.state ?? 'pending';
+  const rand = seeded(tail.split('').reduce((s, ch) => s + ch.charCodeAt(0), 0));
+  const items = content.filter((c) => c.airlineId === aircraft.airlineId).slice(0, 12);
+  const loadedCount = state === 'complete' ? items.length : state === 'pending' ? 0 : 2 + Math.floor(rand() * (items.length - 4));
+
+  const planItems: LoadPlanItem[] = items.map((c, i) => {
+    const base: Omit<LoadPlanItem, 'status'> = {
+      id: `${tail}-${c.id}`,
+      fileName: `${c.title.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}.${extensionFor[c.type]}`,
+      title: c.title,
+      type: c.type,
+      languages: pick(rand, languageSets),
+      sizeMb: Math.round(c.sizeGb * 1024),
+    };
+    if (c.status === 'missing_assets') return { ...base, sizeMb: null, status: 'missing_source' };
+    if (i < loadedCount) return { ...base, status: 'loaded' };
+    if (i === loadedCount && (state === 'in_progress' || state === 'behind')) return { ...base, status: 'transferring', progress: 20 + Math.floor(rand() * 70) };
+    if (state === 'failed' && i === loadedCount + 1) return { ...base, status: 'checksum_mismatch' };
+    return { ...base, status: 'queued' };
+  });
+
+  const total = aircraft.system === 'Converix' ? 4000 : 2000;
+  return {
+    tail,
+    planName: `${cycle?.name ?? 'Content cycle'}`,
+    storageTotalGb: total,
+    storageFreeGb: Math.round(total * (0.2 + rand() * 0.25)),
+    loadWindow: pick(rand, ['Overnight BOS, 23:30–05:00', 'Overnight JFK, 00:15–05:30', 'Turnaround BOS, 45 min']),
+    link: weighted(rand, [
+      ['Gatelink (Wi-Fi)', 6],
+      ['Cellular', 3],
+      ['Portable loader', 1],
+    ]),
+    items: planItems,
+  };
+}
