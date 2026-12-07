@@ -30,7 +30,7 @@ The SDK calls the Converix API at `VITE_CONVERIX_API_URL` with `VITE_CONVERIX_AP
 ## Set up in Builder
 
 1. Connect this repo as a project: install `npm install`, dev `npm run dev`, port `5173`.
-2. In Project Settings, Environment Variables, add the four values from `.env.development`. Mark the key as secret.
+2. In Project Settings, Environment Variables, add the four values from `.env.development`.
 3. Register the project as a starter template in each partner workspace.
 
 See [STARTER_TEMPLATES.md](STARTER_TEMPLATES.md) for how this grows to more use cases and airlines.

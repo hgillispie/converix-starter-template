@@ -11,7 +11,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as seed from '../src/sdk/converix/sample-data';
 
-const API_KEY = process.env.CONVERIX_SANDBOX_KEY ?? 'converix-sandbox-key';
+// Accepts the key the workspace is configured with (Builder project settings set it for both sides),
+// so the app and its sandbox can't drift apart.
+const API_KEY = process.env.CONVERIX_SANDBOX_KEY || process.env.VITE_CONVERIX_API_KEY || 'converix-sandbox-key';
 const bootedAt = Date.now();
 
 const db = {
