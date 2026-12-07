@@ -1,13 +1,13 @@
 import { DataTable, Page, PageHeader, Panel } from '@/design-system';
 import { useFlights, type Flight } from '@/sdk/converix';
-import { QueryView } from '@/portal/QueryView';
+import { QueryView } from '@/app/QueryView';
 
-/** Starting point for a new airline module. Replace the title, description and table with the module's own. */
-export function ModuleTemplate() {
+/** Starting point for a new screen. Replace the title, description and table with the screen's own. */
+export function ScreenTemplate() {
   const flights = useFlights();
   return (
     <Page>
-      <PageHeader breadcrumb="Airline modules" title="Module name" description="One sentence on what this module helps someone do." />
+      <PageHeader breadcrumb="Use case name" title="Screen name" description="One sentence on what this screen helps someone do." />
       <Panel title="Section title" flush>
         <QueryView query={flights}>
           {(rows) => (

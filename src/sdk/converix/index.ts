@@ -1,22 +1,12 @@
 /**
- * Converix ground SDK (starter-template build).
+ * Converix partner SDK (starter-template build).
  *
- *   import { useFleet, useDeployments, formatAgo } from '@/sdk/converix';
+ *   import { useFlights, useCabinReports, formatAgo } from '@/sdk/converix';
  *
- * Data comes from the Converix ground API at VITE_CONVERIX_API_URL. With no URL
- * configured the SDK serves its bundled sample data, so templates work out of the box.
+ * Calls the Converix API at VITE_CONVERIX_API_URL for the airline in VITE_CONVERIX_AIRLINE.
+ * With no URL configured the SDK serves bundled sample data, so the template works offline.
  */
 export * from './types';
 export * from './format';
 export { createConverixClient, configFromEnv, ConverixError, type ConverixClient } from './client';
-export {
-  ConverixProvider,
-  useConverix,
-  useFleet,
-  useContent,
-  useDeployments,
-  useDeployment,
-  useFlights,
-  useCabinFaults,
-  type Query,
-} from './hooks';
+export { ConverixProvider, useConverix, useFleet, useFlights, useCabinFaults, useCabinReports, type Query } from './hooks';

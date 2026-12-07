@@ -1,5 +1,5 @@
 import * as sample from './sample-data';
-import type { Aircraft, Airline, CabinFault, ContentItem, ConverixConfig, Deployment, Flight } from './types';
+import type { Aircraft, Airline, CabinFault, CabinSystemsReport, ConverixConfig, Flight } from './types';
 
 export class ConverixError extends Error {
   constructor(message: string, public status?: number) {
@@ -8,55 +8,58 @@ export class ConverixError extends Error {
   }
 }
 
-/** Every Converix ground call an app can make. Screens never call fetch directly. */
+/**
+ * Every Converix call a partner app can make. Screens never call fetch directly.
+ * All calls are scoped to the workspace's airline by the client.
+ */
 export interface ConverixClient {
-  listAirlines(): Promise<Airline[]>;
-  listFleet(airlineId: string): Promise<Aircraft[]>;
-  listContent(airlineId: string): Promise<ContentItem[]>;
-  listDeployments(airlineId: string): Promise<Deployment[]>;
-  getDeployment(id: string): Promise<Deployment | undefined>;
-  listFlights(airlineId: string): Promise<Flight[]>;
-  listCabinFaults(airlineId: string): Promise<CabinFault[]>;
+  getAirline(): Promise<Airline>;
+  listFleet(): Promise<Aircraft[]>;
+  listFlights(): Promise<Flight[]>;
+  listCabinFaults(): Promise<CabinFault[]>;
+  listCabinReports(): Promise<CabinSystemsReport[]>;
 }
 
 export function configFromEnv(): ConverixConfig {
   return {
     baseUrl: import.meta.env.VITE_CONVERIX_API_URL ?? '',
     apiKey: import.meta.env.VITE_CONVERIX_API_KEY ?? '',
+    airlineId: import.meta.env.VITE_CONVERIX_AIRLINE || 'aurora',
+    environmentName: import.meta.env.VITE_CONVERIX_ENV_NAME ?? '',
   };
 }
 
 export function createConverixClient(config: ConverixConfig = configFromEnv()): ConverixClient {
-  return config.baseUrl ? httpClient(config) : sampleClient();
+  return config.baseUrl ? httpClient(config) : sampleClient(config.airlineId);
 }
 
-function sampleClient(): ConverixClient {
+function sampleClient(airlineId: string): ConverixClient {
   const respond = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), 80));
+  const mine = <T extends { airlineId: string }>(list: T[]) => list.filter((x) => x.airlineId === airlineId);
   return {
-    listAirlines: () => respond(sample.airlines),
-    listFleet: (airlineId) => respond(sample.fleet.filter((a) => a.airlineId === airlineId)),
-    listContent: (airlineId) => respond(sample.content.filter((c) => c.airlineId === airlineId)),
-    listDeployments: (airlineId) => respond(sample.deployments.filter((d) => d.airlineId === airlineId)),
-    getDeployment: (id) => respond(sample.deployments.find((d) => d.id === id)),
-    listFlights: (airlineId) => respond(sample.flights.filter((f) => f.airlineId === airlineId)),
-    listCabinFaults: (airlineId) => respond(sample.cabinFaults.filter((f) => f.airlineId === airlineId)),
+    getAirline: () => {
+      const airline = sample.airlines.find((a) => a.id === airlineId);
+      return airline ? respond(airline) : Promise.reject(new ConverixError(`Unknown airline "${airlineId}"`, 404));
+    },
+    listFleet: () => respond(mine(sample.fleet)),
+    listFlights: () => respond(mine(sample.flights)),
+    listCabinFaults: () => respond(mine(sample.cabinFaults)),
+    listCabinReports: () => respond(mine(sample.cabinReports)),
   };
 }
 
-function httpClient({ baseUrl, apiKey }: ConverixConfig): ConverixClient {
+function httpClient({ baseUrl, apiKey, airlineId }: ConverixConfig): ConverixClient {
+  const airline = encodeURIComponent(airlineId);
   async function get<T>(path: string): Promise<T> {
-    const res = await fetch(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${apiKey}` } });
+    const res = await fetch(`${baseUrl}/airlines/${airline}${path}`, { headers: { Authorization: `Bearer ${apiKey}` } });
     if (!res.ok) throw new ConverixError(`Converix request failed (${res.status})`, res.status);
     return res.json() as Promise<T>;
   }
-  const q = (airlineId: string) => `?airline=${encodeURIComponent(airlineId)}`;
   return {
-    listAirlines: () => get('/airlines'),
-    listFleet: (id) => get(`/fleet${q(id)}`),
-    listContent: (id) => get(`/content${q(id)}`),
-    listDeployments: (id) => get(`/deployments${q(id)}`),
-    getDeployment: (id) => get(`/deployments/${encodeURIComponent(id)}`),
-    listFlights: (id) => get(`/flights${q(id)}`),
-    listCabinFaults: (id) => get(`/cabin-faults${q(id)}`),
+    getAirline: () => get(''),
+    listFleet: () => get('/fleet'),
+    listFlights: () => get('/flights'),
+    listCabinFaults: () => get('/cabin-faults'),
+    listCabinReports: () => get('/cabin-systems'),
   };
 }

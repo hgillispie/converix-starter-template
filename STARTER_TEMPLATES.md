@@ -1,31 +1,30 @@
-# Starter templates: one set of layers, many templates
+# Starter templates for Converix partners
 
-Converix will need many starting points: different app types, different APIs, different audiences. Building each as its own kit doesn't scale. Instead, the expensive parts are built once and every template is a thin layer on top.
+**Start with one partner template, organized by use case. Split it by use case when the use cases need different things. Never split it by airline.**
 
-## The layers
+## Why not one template per airline
 
-| Layer | What it contains | Built | Changes when |
-|---|---|---|---|
-| Design system | Tokens and components from the ground-portal Figma library, published as a package | Once | The design team publishes a new version |
-| Converix SDK | Typed client and hooks for each API surface (fleet, content, deployments, flight ops, cabin systems) | Once, one module per API surface | An API is added or changes |
-| Base AI rules | Root `AGENTS.md`: use the SDK, use the design system, page patterns, copy rules | Once | Conventions change |
-| Scenario | A shell, one or two example screens, the SDK modules it needs, and its own `AGENTS.md` | Per template, usually a few hundred lines | A new kind of app is opened up |
-| Tenant | An airline's Space, with the templates enabled for it and its own users | Per airline or partner | An airline joins the programme |
+Airline differences are configuration, not code: which airline the workspace builds for, its sandbox key, which people have access. Those live in each airline's Builder workspace (environment variables and members). Copying templates per airline means every SDK or design-system update has to be repeated for every airline.
 
-A new template is the scenario layer only. It imports the shared design system and SDK and inherits the base rules.
+## Why one template first
 
-## Example catalog
+This template holds several use cases, each in its own folder with its own rules. A partner says which use case they're building for in their first prompt ("In Cabin systems, add…"), and Builder works only inside that folder's rules and data. One template is one thing to keep up to date, and every partner starts from the same place.
 
-| Template | For | Starts with | SDK modules |
-|---|---|---|---|
-| Ground portal page | Panasonic product and design teams | The full portal (this repo) | All |
-| Airline module | Airlines, partners and contractors | Portal shell plus `src/modules/_template` | Fleet, flights, cabin faults |
-| Crew and maintenance tool | Crew-tool teams and vendors (CMI, MATE moving to web) | Tablet layout, fault list | Cabin systems, faults |
-| Cabin systems app | Converix developers | Converix app shell | Cabin systems |
-| Legacy refactor | Platform teams modernising old tools | Empty page in the portal, refactor rules in `AGENTS.md` | As needed |
+## When to split into another template
+
+Split a use case into its own template when it needs something the others don't:
+
+| Reason to split | Example |
+|---|---|
+| A different runtime | A passenger Wi-Fi portal app that runs only on the aircraft, phone-first and offline |
+| A different language or stack | Seatback IFE apps, which are native Android |
+| A different SDK surface with its own access rules | A cabin-control app that changes equipment settings, not just reads them |
+| A different audience that shouldn't see the rest | A vendor who should only ever see one use case |
+
+Each new template still imports the same SDK and design system packages and inherits the same base rules, so a split costs a few hundred lines, not a new kit.
 
 ## In Builder
 
-- A starter template is registered per Space from a project, and appears in the dropdown under the prompt box.
-- Each airline or partner Space enables only the templates relevant to it, so a contractor sees "Airline module" and not internal tools.
-- Updating the design system or SDK package updates every template that depends on it; templates don't copy them.
+- Each airline (or partner) gets its own workspace, with this template registered and its own airline ID and sandbox key set.
+- Updating the SDK or design system package updates every template and every airline at once.
+- Open question for Builder: copying a template set into each new airline workspace in one step.

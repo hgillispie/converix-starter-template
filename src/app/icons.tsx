@@ -42,6 +42,23 @@ export const icons = {
       <path d="M12 7v5l3 2" />
     </Icon>
   ),
+  start: (
+    <Icon>
+      <path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4H18l-3 4.5 3 4.5H5.5" />
+    </Icon>
+  ),
+  cabin: (
+    <Icon>
+      <path d="M4 18h16" />
+      <path d="M6 18V9a6 6 0 0 1 12 0v9" />
+      <path d="M10 13h4" />
+    </Icon>
+  ),
+  maintenance: (
+    <Icon>
+      <path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z" />
+    </Icon>
+  ),
   module: (
     <Icon>
       <path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" />

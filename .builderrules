@@ -1,6 +1,6 @@
-Follow AGENTS.md at the repo root, and the AGENTS.md in any module folder you change. In short:
-- Data only through hooks from @/sdk/converix, wrapped in <QueryView>. Never fetch directly or hard-code data.
-- UI only from @/design-system components and --gp-* tokens. Status wording and colors from @/portal/status.
-- Pages: PageHeader, optional SummaryStrip, then Panels with tables. No decorative cards or gradients.
-- New airline modules: copy src/modules/_template and add one entry to src/modules/registry.tsx.
+Follow AGENTS.md at the repo root, and the AGENTS.md in the use-case folder you work in. In short:
+- Work out which use case the request belongs to (operations, cabin-systems, crew-maintenance). If unclear, ask. New screens go in that folder plus one registry entry.
+- Data only through hooks from @/sdk/converix, wrapped in <QueryView>. Never fetch directly or hard-code data, URLs, keys or airline IDs.
+- sandbox-api/ stands in for the Converix sandbox: read it for endpoint shapes, don't edit it.
+- UI only from @/design-system and --gp-* tokens; statuses from @/app/status. Nothing loaded from external URLs.
 - Run npm run typecheck before finishing.

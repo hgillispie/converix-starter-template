@@ -1,21 +1,15 @@
 /**
- * Airline module: Flight operations.
- * Example of a module an airline's own team or contractor builds on the portal.
- * Reads today's flights and cabin faults through the Converix SDK; owns no data of its own.
+ * Operations: Flight operations.
+ * Example screen for the Operations use case. Reads today's flights and cabin faults
+ * through the Converix SDK; owns no data of its own.
  */
 import { useMemo, useState } from 'react';
 import { CellStack, DataTable, Page, PageHeader, Panel, Select, StatusTag, SummaryStrip, Toolbar } from '@/design-system';
 import { formatAgo, useCabinFaults, useFlights, type CabinFault, type Flight } from '@/sdk/converix';
-import { QueryView } from '@/portal/QueryView';
-import { faultSeverity, flightStatus } from '@/portal/status';
+import { QueryView } from '@/app/QueryView';
+import { connectivity, faultSeverity, flightStatus } from '@/app/status';
 
 type FlightFilter = 'all' | 'disrupted' | 'faults';
-
-const connectivityLabel: Record<Flight['connectivity'], { label: string; tone: 'ok' | 'warn' | 'neutral' }> = {
-  online: { label: 'Online', tone: 'ok' },
-  limited: { label: 'Limited', tone: 'warn' },
-  offline: { label: 'Offline', tone: 'neutral' },
-};
 
 export function FlightOperations() {
   const flights = useFlights();
@@ -39,7 +33,7 @@ export function FlightOperations() {
   return (
     <Page>
       <PageHeader
-        breadcrumb="Airline modules"
+        breadcrumb="Operations"
         title="Flight operations"
         description="Today's flights with the cabin state of each aircraft, so operations and maintenance see the same picture."
       />
@@ -98,8 +92,8 @@ export function FlightOperations() {
                 },
                 {
                   key: 'conn',
-                  header: 'Connectivity',
-                  render: (f) => <StatusTag tone={connectivityLabel[f.connectivity].tone}>{connectivityLabel[f.connectivity].label}</StatusTag>,
+                  header: 'Onboard link',
+                  render: (f) => <StatusTag tone={connectivity[f.connectivity].tone}>{connectivity[f.connectivity].label}</StatusTag>,
                 },
               ]}
             />

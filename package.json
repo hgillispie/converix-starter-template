@@ -1,9 +1,9 @@
 {
-  "name": "converix-ground-portal-starter",
+  "name": "converix-partner-starter",
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Starter template for building on the Converix ground portal: shared design system, Converix SDK, AI rules, core portal pages and airline modules.",
+  "description": "Converix partner starter: for airlines and their contractors building on Converix. Shared design system, Converix SDK, AI rules and one folder per use case.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc -b && vite build",

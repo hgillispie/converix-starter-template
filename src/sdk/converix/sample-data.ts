@@ -1,22 +1,19 @@
 /**
- * Bundled sample data, served when no Converix API URL is configured.
+ * Bundled sample data, served when no Converix API URL is configured (the Converix sandbox serves the same records).
  * Deterministic (seeded), so screens look the same on every load.
  * Airlines are fictional.
  */
 import type {
   Aircraft,
-  AircraftDeploymentState,
   AircraftType,
   Airline,
   CabinFault,
   CabinSystem,
-  ContentItem,
-  ContentStatus,
-  ContentType,
-  Deployment,
+  CabinSystemsReport,
   FaultSeverity,
   Flight,
   FlightStatus,
+  SystemHealth,
   SyncStatus,
   SystemGeneration,
 } from './types';
@@ -162,163 +159,6 @@ function buildFleet(plan: FleetPlan, airlineCode: string): Aircraft[] {
 
 export const fleet: Aircraft[] = fleetPlans.flatMap((p) => buildFleet(p, airlines.find((a) => a.id === p.airlineId)!.code));
 
-/* ---------- Content ---------- */
-
-const contentCatalog: Array<[string, ContentType]> = [
-  ['The Long Meridian', 'Movie'],
-  ['Harbor Lights', 'Movie'],
-  ['Northbound', 'Movie'],
-  ['A Quiet Altitude', 'Movie'],
-  ['The Cartographer', 'Movie'],
-  ['Saltwater Summer', 'Movie'],
-  ['Fieldnotes from Patagonia', 'Movie'],
-  ['Second Shift', 'TV series'],
-  ['The Kitchen at Number Nine', 'TV series'],
-  ['Small Planet, Big Weather', 'TV series'],
-  ['Courtside', 'TV series'],
-  ['Night Train Stories', 'TV series'],
-  ['Morning Jazz Selection', 'Audio'],
-  ['Focus and Calm', 'Audio'],
-  ['Kids Sing-Along', 'Audio'],
-  ['Podcast picks: December', 'Audio'],
-  ['Lisbon in 48 hours', 'Destination guide'],
-  ['Getting around Tokyo', 'Destination guide'],
-  ['Reykjavik on a layover', 'Destination guide'],
-  ['Mexico City food guide', 'Destination guide'],
-  ['Wi-Fi plans and pricing', 'Portal page'],
-  ['Holiday dining menu', 'Portal page'],
-  ['Arrival and connections', 'Portal page'],
-  ['Loyalty programme sign-up', 'Portal page'],
-];
-
-function buildContent(airlineId: string, seed: number): ContentItem[] {
-  const rand = seeded(seed);
-  return contentCatalog.map(([title, type], i) => {
-    const status = weighted<ContentStatus>(rand, [
-      ['ready', 14],
-      ['in_review', 3],
-      ['missing_assets', 2],
-      ['expiring', 1],
-    ]);
-    const startMonth = pick(rand, ['2026-11-01', '2026-12-01', '2027-01-01']);
-    return {
-      id: `${airlineId}-c${i + 1}`,
-      airlineId,
-      title,
-      type,
-      languages: type === 'Portal page' ? 4 : 2 + Math.floor(rand() * 9),
-      windowStart: startMonth,
-      windowEnd: status === 'expiring' ? '2026-12-31' : pick(rand, ['2027-03-31', '2027-06-30', '2027-12-31']),
-      cycle: startMonth === '2027-01-01' ? 'Jan 2027' : 'Dec 2026',
-      status,
-      sizeGb:
-        type === 'Movie' ? 2.4 + Math.round(rand() * 30) / 10 : type === 'TV series' ? 3 + Math.round(rand() * 60) / 10 : type === 'Audio' ? 0.4 + Math.round(rand() * 8) / 10 : 0.1,
-    };
-  });
-}
-
-export const content: ContentItem[] = [...buildContent('aurora', 5), ...buildContent('meridian', 7)];
-
-/* ---------- Deployments ---------- */
-
-function targetsFor(airlineId: string, seed: number, filter: (a: Aircraft) => boolean, states: ReadonlyArray<[AircraftDeploymentState, number]>) {
-  const rand = seeded(seed);
-  return fleet
-    .filter((a) => a.airlineId === airlineId && filter(a))
-    .map((a) => ({
-      tail: a.tail,
-      state: a.syncStatus === 'behind' && states.length > 1 ? ('behind' as const) : weighted(rand, states),
-    }));
-}
-
-function buildDeployments(airlineId: string, offset: number): Deployment[] {
-  return [
-    {
-      id: `${airlineId}-d1`,
-      airlineId,
-      name: 'January 2027 content cycle',
-      kind: 'Content cycle',
-      status: 'in_progress',
-      scheduledFor: '2026-12-01',
-      createdBy: 'Dana Whitfield',
-      itemCount: 186,
-      sizeGb: 412,
-      targets: targetsFor(airlineId, 3 + offset, () => true, [
-        ['complete', 13],
-        ['in_progress', 5],
-        ['pending', 3],
-        ['failed', 1],
-      ]),
-    },
-    {
-      id: `${airlineId}-d2`,
-      airlineId,
-      name: 'Seatback software 4.13.0',
-      kind: 'Software',
-      status: 'awaiting_approval',
-      scheduledFor: '2027-01-05',
-      createdBy: 'Platform release team',
-      approver: 'Airline IFE manager',
-      itemCount: 1,
-      sizeGb: 3.8,
-      targets: targetsFor(airlineId, 5 + offset, (a) => a.system === 'Gen 4', [['pending', 1]]),
-      notes: 'Fixes audio desync on 787-9 seat displays and adds two new interface languages.',
-    },
-    {
-      id: `${airlineId}-d3`,
-      airlineId,
-      name: 'Destination guides refresh',
-      kind: 'Content cycle',
-      status: 'awaiting_approval',
-      scheduledFor: '2026-12-14',
-      createdBy: 'Content operations',
-      approver: 'Airline content lead',
-      itemCount: 12,
-      sizeGb: 1.6,
-      targets: targetsFor(airlineId, 7 + offset, () => true, [['pending', 1]]),
-      notes: 'Replaces four expiring guides and adds Lisbon and Reykjavik layover guides.',
-    },
-    {
-      id: `${airlineId}-d4`,
-      airlineId,
-      name: 'Wi-Fi portal: holiday pricing',
-      kind: 'Portal update',
-      status: 'scheduled',
-      scheduledFor: '2026-12-18',
-      createdBy: 'Digital team',
-      itemCount: 3,
-      sizeGb: 0.02,
-      targets: targetsFor(airlineId, 9 + offset, (a) => a.system !== 'Gen 3', [['pending', 1]]),
-    },
-    {
-      id: `${airlineId}-d5`,
-      airlineId,
-      name: 'December 2026 content cycle',
-      kind: 'Content cycle',
-      status: 'completed',
-      scheduledFor: '2026-11-01',
-      createdBy: 'Dana Whitfield',
-      itemCount: 174,
-      sizeGb: 398,
-      targets: targetsFor(airlineId, 11 + offset, () => true, [['complete', 1]]),
-    },
-    {
-      id: `${airlineId}-d6`,
-      airlineId,
-      name: 'Converix pilot configuration',
-      kind: 'Configuration',
-      status: 'draft',
-      scheduledFor: '2027-02-01',
-      createdBy: 'Platform release team',
-      itemCount: 6,
-      sizeGb: 0.3,
-      targets: targetsFor(airlineId, 13 + offset, (a) => a.system === 'Converix', [['pending', 1]]),
-    },
-  ];
-}
-
-export const deployments: Deployment[] = [...buildDeployments('aurora', 0), ...buildDeployments('meridian', 100)];
-
 /* ---------- Flights ---------- */
 
 const routes: Record<string, Array<[string, string]>> = {
@@ -431,3 +271,53 @@ function buildFaults(): CabinFault[] {
 }
 
 export const cabinFaults: CabinFault[] = buildFaults();
+
+/* ---------- Cabin systems ---------- */
+
+const seatsFor: Record<AircraftType, number> = { A321neo: 196, '737 MAX 8': 172, '787-9': 290, 'A350-900': 306 };
+const zonesFor: Record<AircraftType, number> = { A321neo: 4, '737 MAX 8': 4, '787-9': 6, 'A350-900': 6 };
+
+function healthOf(ok: number, total: number): SystemHealth {
+  if (ok === total) return 'ok';
+  return ok / total < 0.6 ? 'down' : 'degraded';
+}
+
+function buildCabinReports(): CabinSystemsReport[] {
+  const rand = seeded(53);
+  return fleet
+    .filter((a) => a.syncStatus !== 'offline')
+    .map((a) => {
+      const faults = cabinFaults.filter((f) => f.tail === a.tail && f.status === 'open');
+      const has = (system: CabinSystem) => faults.filter((f) => f.system === system).length;
+      const seats = seatsFor[a.type];
+      const seatsDown = has('Seat display') * (1 + Math.floor(rand() * 2));
+      const apTotal = a.type === 'A321neo' || a.type === '737 MAX 8' ? 3 : 5;
+      const apDown = Math.min(apTotal, has('Wi-Fi'));
+      const zones = zonesFor[a.type];
+      const zonesDown = Math.min(zones, has('Cabin lighting'));
+      const outlets = seats;
+      const outletsDown = has('Power outlets') * (4 + Math.floor(rand() * 6));
+      const galleyWarm = has('Galley') > 0;
+      const units = [
+        { unit: 'G1-A', location: 'Forward galley', kind: 'chiller' as const, limitC: 5 },
+        { unit: 'G2-A', location: 'Aft galley', kind: 'chiller' as const, limitC: 5 },
+        { unit: 'G2-B', location: 'Aft galley', kind: 'chiller' as const, limitC: 5 },
+        { unit: 'G2-F', location: 'Aft galley', kind: 'freezer' as const, limitC: -15 },
+      ];
+      return {
+        tail: a.tail,
+        airlineId: a.airlineId,
+        reportedMinutesAgo: Math.floor(rand() * 30),
+        wifi: { health: healthOf(apTotal - apDown, apTotal), accessPointsUp: apTotal - apDown, accessPointsTotal: apTotal, connectedDevices: a.flightNumber ? 40 + Math.floor(rand() * 160) : 0 },
+        seatDisplays: { health: healthOf(seats - seatsDown, seats), working: seats - seatsDown, total: seats },
+        lighting: { health: healthOf(zones - zonesDown, zones), zonesOk: zones - zonesDown, zonesTotal: zones },
+        power: { health: healthOf(outlets - outletsDown, outlets), outletsOk: outlets - outletsDown, outletsTotal: outlets },
+        galley: units.map((u, i) => ({
+          ...u,
+          tempC: Math.round(((u.kind === 'freezer' ? -18.5 : 3.1) + rand() * 0.8 + (galleyWarm && i === 2 ? 2.6 : 0)) * 10) / 10,
+        })),
+      };
+    });
+}
+
+export const cabinReports: CabinSystemsReport[] = buildCabinReports();

@@ -1,6 +1,7 @@
 /**
- * Converix ground SDK types.
+ * Converix partner SDK types.
  * Illustrative shapes for the starter template; replace with the published SDK types.
+ * Every call is scoped to the airline the partner workspace is set up for.
  */
 
 export interface Airline {
@@ -28,44 +29,6 @@ export interface Aircraft {
   openCabinFaults: number;
 }
 
-export type ContentType = 'Movie' | 'TV series' | 'Audio' | 'Destination guide' | 'Portal page';
-export type ContentStatus = 'ready' | 'in_review' | 'missing_assets' | 'expiring';
-
-export interface ContentItem {
-  id: string;
-  airlineId: string;
-  title: string;
-  type: ContentType;
-  languages: number;
-  /** ISO dates of the licence window. */
-  windowStart: string;
-  windowEnd: string;
-  cycle: string;
-  status: ContentStatus;
-  sizeGb: number;
-}
-
-export type DeploymentKind = 'Content cycle' | 'Portal update' | 'Software' | 'Configuration';
-export type DeploymentStatus = 'draft' | 'awaiting_approval' | 'scheduled' | 'in_progress' | 'completed' | 'failed';
-export type AircraftDeploymentState = 'complete' | 'in_progress' | 'pending' | 'behind' | 'failed';
-
-export interface Deployment {
-  id: string;
-  airlineId: string;
-  name: string;
-  kind: DeploymentKind;
-  status: DeploymentStatus;
-  /** ISO date. */
-  scheduledFor: string;
-  createdBy: string;
-  /** Who must approve before it goes out, when status is awaiting_approval. */
-  approver?: string;
-  itemCount: number;
-  sizeGb: number;
-  targets: Array<{ tail: string; state: AircraftDeploymentState }>;
-  notes?: string;
-}
-
 export type FlightStatus = 'on_time' | 'boarding' | 'departed' | 'delayed' | 'cancelled' | 'diverted';
 
 export interface Flight {
@@ -84,6 +47,7 @@ export interface Flight {
   passengers: number;
   /** Passengers whose onward connection is at risk because of this flight. */
   connectionsAtRisk: number;
+  /** The aircraft's link to the ground right now. */
   connectivity: 'online' | 'limited' | 'offline';
 }
 
@@ -102,8 +66,34 @@ export interface CabinFault {
   status: 'open' | 'deferred';
 }
 
+export type SystemHealth = 'ok' | 'degraded' | 'down';
+
+export interface GalleyUnitReading {
+  unit: string;
+  location: string;
+  kind: 'chiller' | 'freezer';
+  tempC: number;
+  limitC: number;
+}
+
+/** The latest health report from one aircraft's cabin systems, sent through the Converix onboard server. */
+export interface CabinSystemsReport {
+  tail: string;
+  airlineId: string;
+  reportedMinutesAgo: number;
+  wifi: { health: SystemHealth; accessPointsUp: number; accessPointsTotal: number; connectedDevices: number };
+  seatDisplays: { health: SystemHealth; working: number; total: number };
+  lighting: { health: SystemHealth; zonesOk: number; zonesTotal: number };
+  power: { health: SystemHealth; outletsOk: number; outletsTotal: number };
+  galley: GalleyUnitReading[];
+}
+
 export interface ConverixConfig {
-  /** Base URL of a Converix ground API. Empty means the SDK serves bundled sample data. */
+  /** Base URL of the Converix API. Empty means the SDK serves bundled sample data. */
   baseUrl: string;
   apiKey: string;
+  /** The airline this workspace builds for. */
+  airlineId: string;
+  /** Display name of the connected environment, for example "Converix sandbox". */
+  environmentName: string;
 }

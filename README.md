@@ -1,40 +1,36 @@
-# Ground portal starter template
+# Converix partner starter
 
-A starter template for building on the Converix ground portal, the web portal airlines use to manage their fleet, content and deployments. It's set up so that a designer, a product manager or an airline's contractor can prompt in Builder and get code that already follows the platform's design system, SDK and conventions, ready for a pull request.
+The starting point an airline, or a contractor working for one, gets when they build on Converix. It already knows the Converix SDK, the shared design system and the rules for each kind of app, so a partner can describe what they want and get code ready for review, without learning the Converix APIs first.
 
-> Demo build: the Converix SDK shapes and sample data are illustrative stand-ins, and the airlines (Aurora Air, Meridian Airways) are fictional. In a pilot they're replaced by the real SDK, a dev API and the ground-portal design system package.
+> Demo build: SDK shapes, the sandbox and its data are illustrative stand-ins, and the airlines are fictional. In a pilot they're replaced by the published Converix SDK, the real Converix sandbox and the design system package.
 
 ## What's inside
 
 | Layer | Where | Owned by |
 |---|---|---|
-| Design system | `src/design-system/` (tokens + components) | Platform design team. Stand-in for the ground-portal Figma library published as a package. |
-| Converix SDK | `src/sdk/converix/` (typed client, React hooks, formatters) | Platform engineering. Serves bundled sample data until `VITE_CONVERIX_API_URL` points at an API. |
-| AI rules | `AGENTS.md`, `.builderrules`, one `AGENTS.md` per module | Platform team. Builder follows them on every prompt. |
-| Core portal pages | `src/portal/pages/` (Overview, Fleet, Content, Deployments) | Panasonic product and design teams. |
-| Airline modules | `src/modules/` (Flight operations, plus `_template`) | Airlines, partners and contractors. |
+| Converix SDK | `src/sdk/converix/` | Converix platform team |
+| Design system | `src/design-system/` | Converix design team |
+| Base rules | `AGENTS.md`, `.builderrules` | Converix platform team |
+| Use cases | `src/use-cases/<id>/`, each with an example screen and its own `AGENTS.md` | Converix platform team; partners add screens |
+| Sandbox | `sandbox-api/` (stand-in for the Converix sandbox) | Converix platform team |
+
+Use cases today: **Operations** (flight operations), **Cabin systems** (cabin health across the fleet), **Crew and maintenance** (fault log). Partners say which one they're building for in their first prompt.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev    # http://localhost:5173
+npm run dev    # app and Converix sandbox on http://localhost:5173
 ```
 
-No environment variables are needed. To use a real API, set `VITE_CONVERIX_API_URL` and `VITE_CONVERIX_API_KEY`.
+## How it connects to data
+
+The SDK calls the Converix API at `VITE_CONVERIX_API_URL` with `VITE_CONVERIX_API_KEY`, for the airline in `VITE_CONVERIX_AIRLINE`. In this repo the URL points at `sandbox-api/`, which runs inside the same dev server. In a real partner workspace it points at the Converix sandbox, and each airline's workspace sets its own airline and key. The code is identical for every airline.
 
 ## Set up in Builder
 
-1. Connect this GitHub repo as a project (Projects, Connect Repo). Auto Setup reads `package.json`: install `npm install`, dev `npm run dev`, port `5173`.
-2. Builder reads `AGENTS.md` and `.builderrules`. Run design system indexing on `src/design-system/`.
-3. Register the project as a Space starter template so new projects start from it.
+1. Connect this repo as a project: install `npm install`, dev `npm run dev`, port `5173`.
+2. In Project Settings, Environment Variables, add the four values from `.env.development`. Mark the key as secret.
+3. Register the project as a starter template in each partner workspace.
 
-## Starter templates
-
-See [STARTER_TEMPLATES.md](STARTER_TEMPLATES.md) for how one set of shared layers becomes a catalog of scenario templates.
-
-## Demo material
-
-- `docs/prd/deployment-approvals.md`: the PRD used for the internal-team demo prompt.
-- `docs/legacy/content-load-manager.png`: a legacy desktop screen used for the refactor demo prompt.
-- Branches `demo/1-deployment-approvals`, `demo/2-disruptions-module` and `demo/3-legacy-refactor` hold the finished result of each demo prompt.
+See [STARTER_TEMPLATES.md](STARTER_TEMPLATES.md) for how this grows to more use cases and airlines.
